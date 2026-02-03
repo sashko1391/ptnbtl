@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Посадити дерево</title>
+    <style>
+        /* СКИДАННЯ СТИЛІВ */
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden; /* Щоб не було прокрутки */
+        }
+
+        /* ФОНОВІ КАРТИНКИ (АДАПТИВНІСТЬ) */
+        body {
+            background-image: url('bg-landscape.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        /* Якщо екран вищий ніж ширший (телефон/портрет) */
+        @media (orientation: portrait) {
+            body {
+                background-image: url('bg-portrait.jpg');
+            }
+        }
+
+        /* КОНТЕЙНЕР */
+        .container {
+            text-align: center;
+            background-color: rgba(255, 255, 255, 0.8); /* Напівпрозорий білий фон під контентом */
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            backdrop-filter: blur(5px); /* Ефект розмиття фону */
+        }
+
+        /* ОСНОВНА КАРТИНКА */
+        #mainImage {
+            width: 300px; /* Можна змінити розмір */
+            height: 300px;
+            object-fit: contain;
+            border-radius: 10px;
+            transition: transform 0.1s;
+            user-select: none; /* Щоб картинка не виділялась при кліку */
+            pointer-events: none; /* Щоб клікали по кнопці, а не картинці */
+        }
+
+        /* КРАСИВА КНОПКА */
+        .plant-btn {
+            background: linear-gradient(145deg, #2ecc71, #27ae60);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 24px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 6px #1e8449;
+            transition: all 0.1s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            touch-action: manipulation; /* Покращує реакцію на тачскрінах */
+        }
+
+        /* Ефект натискання кнопки */
+        .plant-btn:active, .plant-btn.pressed {
+            box-shadow: 0 2px #1e8449;
+            transform: translateY(4px);
+            background: #27ae60;
+        }
+
+        /* ЛІЧИЛЬНИК */
+        .counter-box {
+            margin-top: 20px;
+            font-size: 20px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        #count {
+            color: #27ae60;
+            font-size: 28px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <img id="mainImage" src="up.jpg" alt="Саджанець">
+        
+        <div>
+            <button id="plantBtn" class="plant-btn">ПОСАДИТИ</button>
+        </div>
+
+        <div class="counter-box">
+            Всього посаджено: <span id="count">0</span>
+        </div>
+    </div>
+
+    <audio id="bgMusic" loop>
+        <source src="back.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // Змінні
+        const img = document.getElementById('mainImage');
+        const btn = document.getElementById('plantBtn');
+        const countDisplay = document.getElementById('count');
+        const audio = document.getElementById('bgMusic');
+        
+        let counter = 0;
+        let isMusicPlaying = false;
+
+        // Попереднє завантаження картинки "down", щоб не миготіло перший раз
+        const preloadImage = new Image();
+        preloadImage.src = 'down.jpg';
+
+        // Функція: Натиснули кнопку
+        function pressDown() {
+            img.src = 'down.jpg';
+            btn.classList.add('pressed');
+            
+            // Збільшуємо лічильник
+            counter++;
+            countDisplay.innerText = counter;
+
+            // Спроба запустити музику при першому кліку
+            // (Браузери забороняють автоплей без дії користувача)
+            if (!isMusicPlaying) {
+                audio.volume = 0.5; // Гучність 50%
+                audio.play().catch(e => console.log("Чекаємо взаємодії для музики"));
+                isMusicPlaying = true;
+            }
+        }
+
+        // Функція: Відпустили кнопку
+        function liftUp() {
+            img.src = 'up.jpg';
+            btn.classList.remove('pressed');
+        }
+
+        // ПОДІЇ ДЛЯ МИШКИ (Комп'ютер)
+        btn.addEventListener('mousedown', pressDown);
+        window.addEventListener('mouseup', liftUp); // window - щоб спрацювало, навіть якщо курсор вивели за межі кнопки
+
+        // ПОДІЇ ДЛЯ ТАЧСКРІНУ (Телефон)
+        btn.addEventListener('touchstart', function(e) {
+            e.preventDefault(); // Забороняємо зум/скрол при натисканні
+            pressDown();
+        }, {passive: false});
+
+        window.addEventListener('touchend', liftUp);
+
+    </script>
+</body>
+</html>
