@@ -5,74 +5,96 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Посадити дерево</title>
     <style>
-        /* СКИДАННЯ СТИЛІВ */
+        /* СКИДАННЯ ТА БАЗА */
         body, html {
             margin: 0;
             padding: 0;
             height: 100%;
+            width: 100%;
             font-family: 'Arial', sans-serif;
-            overflow: hidden; /* Щоб не було прокрутки */
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent; /* Прибирає синій клік на мобільних */
         }
 
-        /* ФОНОВІ КАРТИНКИ (АДАПТИВНІСТЬ) */
+        /* НАЛАШТУВАННЯ ФОНУ */
         body {
-            background-image: url('bg-landscape.jpg');
+            background-color: #333; /* Колір, поки вантажиться картинка */
+            
+            /* ФОН ДЛЯ КОМП'ЮТЕРА */
+            background-image: url('bg-landscape.png'); 
+            
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
+            
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
-            flex-direction: column;
         }
 
-        /* Якщо екран вищий ніж ширший (телефон/портрет) */
+        /* ФОН ДЛЯ ТЕЛЕФОНУ (ПОРТРЕТ) */
         @media (orientation: portrait) {
             body {
-                background-image: url('bg-portrait.jpg');
+                background-image: url('bg-portrait.png');
             }
         }
 
-        /* КОНТЕЙНЕР */
+        /* КОНТЕЙНЕР (Скло) */
         .container {
             text-align: center;
-            background-color: rgba(255, 255, 255, 0.8); /* Напівпрозорий білий фон під контентом */
+            background-color: rgba(255, 255, 255, 0.5); /* Прозорість 50% */
             padding: 20px;
-            border-radius: 20px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-            backdrop-filter: blur(5px); /* Ефект розмиття фону */
+            border-radius: 25px;
+            backdrop-filter: blur(10px); /* Розмиття фону за контейнером */
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            
+            width: auto;
+            max-width: 90%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
 
-        /* ОСНОВНА КАРТИНКА */
+        /* ОСНОВНА КАРТИНКА (ТЕПЕР PNG) */
         #mainImage {
-            width: 300px; /* Можна змінити розмір */
-            height: 300px;
+            height: 50vh; /* Висота 50% від екрану */
+            width: auto;
+            max-width: 100%;
             object-fit: contain;
-            border-radius: 10px;
+            
+            /* Важливо для PNG без фону: */
+            filter: drop-shadow(0 10px 10px rgba(0,0,0,0.3)); 
+            
+            pointer-events: none;
+            user-select: none;
             transition: transform 0.1s;
-            user-select: none; /* Щоб картинка не виділялась при кліку */
-            pointer-events: none; /* Щоб клікали по кнопці, а не картинці */
         }
 
-        /* КРАСИВА КНОПКА */
+        /* ЕФЕКТ "ПРУЖИНИ" ПРИ НАТИСКАННІ */
+        .pressed-img {
+            transform: scale(0.95); /* Картинка трохи стискається */
+        }
+
+        /* КНОПКА */
         .plant-btn {
             background: linear-gradient(145deg, #2ecc71, #27ae60);
             color: white;
             border: none;
-            padding: 15px 40px;
-            font-size: 24px;
-            font-weight: bold;
+            padding: 18px 45px;
+            font-size: 26px;
+            font-weight: 800;
             border-radius: 50px;
             cursor: pointer;
-            margin-top: 20px;
-            box-shadow: 0 6px #1e8449;
+            margin-top: 15px;
+            box-shadow: 0 6px #1e8449, 0 8px 15px rgba(0,0,0,0.2);
             transition: all 0.1s;
             text-transform: uppercase;
-            letter-spacing: 1px;
-            touch-action: manipulation; /* Покращує реакцію на тачскрінах */
+            letter-spacing: 1.5px;
+            user-select: none;
+            touch-action: manipulation;
         }
 
-        /* Ефект натискання кнопки */
         .plant-btn:active, .plant-btn.pressed {
             box-shadow: 0 2px #1e8449;
             transform: translateY(4px);
@@ -82,28 +104,27 @@
         /* ЛІЧИЛЬНИК */
         .counter-box {
             margin-top: 20px;
-            font-size: 20px;
-            color: #333;
+            font-size: 22px;
+            color: #222;
             font-weight: bold;
+            text-shadow: 0 0 5px rgba(255,255,255,0.8);
         }
-
+        
         #count {
-            color: #27ae60;
-            font-size: 28px;
+            color: #145a32;
+            font-size: 30px;
         }
     </style>
 </head>
 <body>
 
     <div class="container">
-        <img id="mainImage" src="up.jpg" alt="Саджанець">
+        <img id="mainImage" src="up.jpg" alt="Tree">
         
-        <div>
-            <button id="plantBtn" class="plant-btn">ПОСАДИТИ</button>
-        </div>
+        <button id="plantBtn" class="plant-btn">ПОСАДИТИ</button>
 
         <div class="counter-box">
-            Всього посаджено: <span id="count">0</span>
+            Посаджено: <span id="count">0</span>
         </div>
     </div>
 
@@ -112,7 +133,6 @@
     </audio>
 
     <script>
-        // Змінні
         const img = document.getElementById('mainImage');
         const btn = document.getElementById('plantBtn');
         const countDisplay = document.getElementById('count');
@@ -121,46 +141,51 @@
         let counter = 0;
         let isMusicPlaying = false;
 
-        // Попереднє завантаження картинки "down", щоб не миготіло перший раз
+        // Попереднє завантаження картинки PNG
         const preloadImage = new Image();
-        preloadImage.src = 'down.jpg';
+        preloadImage.src = 'down.png';
 
-        // Функція: Натиснули кнопку
         function pressDown() {
+            // Міняємо на down.png
             img.src = 'down.jpg';
+            img.classList.add('pressed-img'); // Додаємо ефект стиснення картинки
             btn.classList.add('pressed');
             
-            // Збільшуємо лічильник
             counter++;
             countDisplay.innerText = counter;
 
-            // Спроба запустити музику при першому кліку
-            // (Браузери забороняють автоплей без дії користувача)
+            // Логіка музики
             if (!isMusicPlaying) {
-                audio.volume = 0.5; // Гучність 50%
-                audio.play().catch(e => console.log("Чекаємо взаємодії для музики"));
-                isMusicPlaying = true;
+                audio.volume = 0.5;
+                audio.play()
+                    .then(() => { isMusicPlaying = true; })
+                    .catch(e => console.log("Чекаємо взаємодії"));
             }
         }
 
-        // Функція: Відпустили кнопку
         function liftUp() {
+            // Повертаємо up.png
             img.src = 'up.jpg';
+            img.classList.remove('pressed-img');
             btn.classList.remove('pressed');
         }
 
-        // ПОДІЇ ДЛЯ МИШКИ (Комп'ютер)
-        btn.addEventListener('mousedown', pressDown);
-        window.addEventListener('mouseup', liftUp); // window - щоб спрацювало, навіть якщо курсор вивели за межі кнопки
+        // --- ПОДІЇ ---
 
-        // ПОДІЇ ДЛЯ ТАЧСКРІНУ (Телефон)
+        // Мишка
+        btn.addEventListener('mousedown', pressDown);
+        window.addEventListener('mouseup', liftUp);
+
+        // Тачскрін (Мобільний)
         btn.addEventListener('touchstart', function(e) {
-            e.preventDefault(); // Забороняємо зум/скрол при натисканні
+            e.preventDefault(); 
             pressDown();
         }, {passive: false});
 
         window.addEventListener('touchend', liftUp);
 
+        // Запобіжник, якщо палець зісковзнув з кнопки
+        btn.addEventListener('touchcancel', liftUp);
     </script>
 </body>
 </html>
